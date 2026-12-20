@@ -413,7 +413,7 @@ function viewTrends() {
         <div class="figure">${lineChart({ points: runs.slice(-24).map((r) => ({ y: r.metrics[m.key], label: fmtDate(r.t) })), band: m.band, fmt: m.axisFmt || m.fmt, ref: m.ref, h: 210, aria: `${m.label} over ${runs.length} runs` })}</div>
       </div>
       <div class="card pad prose" style="margin-top:12px"><p style="font-size:17px;color:var(--ink);font-weight:500">${esc(headline)}</p><p>${m.note || ''}</p></div>
-      <div style="margin-top:14px" class="btn-row"><a class="btn" href="#/x/${x.id}">Details</a><a class="btn dark" href="#/run/${x.id}">Run ${esc(x.title.replace(/^The /, '').toLowerCase())}</a></div>`;
+      <div style="margin-top:14px" class="btn-row"><a class="btn" href="#/x/${x.id}">Details</a><a class="btn dark" href="#/run/${x.id}">${ICON.play}Measure again</a></div>`;
   }
   main.innerHTML = `
   <div class="wrap">
@@ -444,7 +444,7 @@ function viewAbout() {
     </div><p class="footnote">Replicated is the usual case, so lists only badge the others.</p></section>
 
     <section class="section"><span class="eyebrow">Your replication scorecard</span><div class="card pad prose">
-      ${sc.rows.length ? `<p>Of the experiments you've run with a classic effect to look for, it <b>showed in you ${sc.shown} time${sc.shown === 1 ? '' : 's'}</b> and did not show ${sc.notShown} time${sc.notShown === 1 ? '' : 's'}. Each counts once, from its first clear result.</p><p>One person's result is noisy: a robust effect can miss you on a given day, and a failed effect can seem to appear by chance. That is exactly why science needs many subjects, and why repeating a measure over weeks tells you more than any single run.</p>` : '<p>Run a few experiments and your own tally will appear here.</p>'}
+      ${sc.shown + sc.notShown ? `<p>Of the experiments you've run with a classic effect to look for, it <b>showed in you ${sc.shown} time${sc.shown === 1 ? '' : 's'}</b> and did not show ${sc.notShown} time${sc.notShown === 1 ? '' : 's'}. Each counts once, from its first clear result.</p><p>One person's result is noisy: a robust effect can miss you on a given day, and a failed effect can seem to appear by chance. That is exactly why science needs many subjects, and why repeating a measure over weeks tells you more than any single run.</p>` : '<p>Run an experiment with a classic effect to look for, and your own tally will appear here.</p>'}
     </div></section>
 
     <section class="section"><span class="eyebrow">About the timing</span><div class="card pad prose">

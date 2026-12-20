@@ -26,7 +26,8 @@ export function lineChart({ points, band, fmt = (v) => v, w = 330, h = 190, yMin
   if (hi === lo) { lo -= 1; hi += 1; }
   const pad = (hi - lo) * 0.12; if (yMin == null) lo -= pad; if (yMax == null) hi += pad;
   const ticks = niceTicks(lo, hi, 3); lo = Math.min(lo, ticks[0]); hi = Math.max(hi, ticks[ticks.length - 1]);
-  const L = 40, R = w - 10, Tp = 12, B = h - 24;
+  // Leave room for the widest tick label (about 6px a character at 11px Outfit).
+  const L = Math.max(34, 12 + Math.max(...ticks.map((t) => String(fmt(t)).length)) * 6), R = w - 10, Tp = 12, B = h - 24;
   const X = (i) => (points.length === 1 ? (L + R) / 2 : L + 8 + (i * (R - L - 16)) / (points.length - 1));
   const Y = (v) => Tp + (1 - (v - lo) / (hi - lo)) * (B - Tp);
   let s = `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${esc(aria)}">`;

@@ -57,7 +57,7 @@ svg { display: block; }
 .loading { padding: 40px 16px; color: var(--mute); text-align: center; }
 
 /* ---------- Top of a page ---------- */
-.page-head { padding: calc(env(safe-area-inset-top, 0px) + 22px) 0 6px; }
+.page-head { padding: calc(env(safe-area-inset-top, 0px) + 26px) 0 6px; }
 .brand { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; }
 .brand svg { color: var(--teal); }
 .head-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; }
