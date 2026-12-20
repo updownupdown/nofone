@@ -28,9 +28,31 @@ import mereExposure from './experiments/mere-exposure.js';
 import powerPosing from './experiments/power-posing.js';
 import facialFeedback from './experiments/facial-feedback.js';
 import egoDepletion from './experiments/ego-depletion.js';
+import ebbinghaus from './experiments/ebbinghaus.js';
+import ponzo from './experiments/ponzo.js';
+import poggendorff from './experiments/poggendorff.js';
+import verticalHorizontal from './experiments/vertical-horizontal.js';
+import simultaneousContrast from './experiments/simultaneous-contrast.js';
+import cafeWall from './experiments/cafe-wall.js';
+import afterimage from './experiments/afterimage.js';
+import troxler from './experiments/troxler.js';
+import motionAftereffect from './experiments/motion-aftereffect.js';
+import kanizsa from './experiments/kanizsa.js';
+import posner from './experiments/posner.js';
+import taskSwitching from './experiments/task-switching.js';
+import sternberg from './experiments/sternberg.js';
+import serialReaction from './experiments/serial-reaction.js';
+import brownPeterson from './experiments/brown-peterson.js';
+import generationEffect from './experiments/generation-effect.js';
+import wason from './experiments/wason.js';
+import delayDiscounting from './experiments/delay-discounting.js';
+import ellsberg from './experiments/ellsberg.js';
+import decoy from './experiments/decoy.js';
+import hindsight from './experiments/hindsight.js';
 
 export const CATEGORIES = [
   { id: 'perception', label: 'Perception' },
+  { id: 'illusions', label: 'Illusions' },
   { id: 'attention', label: 'Attention' },
   { id: 'memory', label: 'Memory' },
   { id: 'judgement', label: 'Judgement' },
@@ -38,10 +60,11 @@ export const CATEGORIES = [
 ];
 
 export const EXPERIMENTS = [
-  mullerLyer, mentalRotation, changeBlindness, numerosity,
-  stroop, simon, flanker, visualSearch, attentionalBlink, inattentionalBlindness, reactionTime, hick,
-  digitSpan, corsi, serialPosition, drm, levels,
-  anchoring, linda, baseRates, crt, framing, overconfidence, randomness,
+  mentalRotation, changeBlindness, numerosity,
+  mullerLyer, ebbinghaus, ponzo, poggendorff, verticalHorizontal, simultaneousContrast, cafeWall, kanizsa, afterimage, troxler, motionAftereffect,
+  stroop, simon, flanker, visualSearch, attentionalBlink, inattentionalBlindness, posner, taskSwitching, reactionTime, hick,
+  digitSpan, corsi, sternberg, serialPosition, brownPeterson, drm, levels, generationEffect, serialReaction,
+  anchoring, linda, baseRates, crt, wason, framing, decoy, ellsberg, overconfidence, hindsight, delayDiscounting, randomness,
   timeReproduction, mereExposure, powerPosing, facialFeedback, egoDepletion,
 ];
 

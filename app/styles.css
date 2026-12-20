@@ -213,7 +213,7 @@ details.fold .fold-body { padding: 0 16px 16px; }
   background: rgba(242,244,242,.92); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px);
   border-top: 1px solid var(--line); padding-bottom: var(--safe-b);
 }
-.tabbar .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); height: var(--tab-h); }
+.tabbar .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); height: var(--tab-h); }
 .tabbar a {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
   color: var(--mute); text-decoration: none; font-size: 11px; font-weight: 500; letter-spacing: .02em;
@@ -221,7 +221,7 @@ details.fold .fold-body { padding: 0 16px 16px; }
 .tabbar a svg { width: 22px; height: 22px; }
 .tabbar a[aria-current="page"] { color: var(--teal); }
 .tabbar a[aria-current="page"] .pill { background: var(--teal-l); }
-.tabbar .pill { width: 52px; height: 28px; border-radius: 14px; display: grid; place-items: center; transition: background-color .2s; }
+.tabbar .pill { width: 48px; height: 28px; border-radius: 14px; display: grid; place-items: center; transition: background-color .2s; }
 
 /* ---------- Running an experiment ---------- */
 #run-root {
@@ -325,3 +325,11 @@ details.fold .fold-body { padding: 0 16px 16px; }
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
   .confetti { display: none; }
 }
+
+/* ---------- Library ---------- */
+.search { display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 14px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); color: var(--mute); }
+.search input { flex: 1; min-width: 0; border: none; background: transparent; outline: none; font-size: 16px; color: var(--ink); height: 100%; }
+.search:focus-within { border-color: var(--teal); }
+.sub-h { font-size: 15px; font-weight: 600; color: var(--ink); margin: 6px 0 0; }
+#credit a { color: var(--teal); display: inline-flex; align-items: center; gap: 3px; }
+#credit svg { display: inline; }

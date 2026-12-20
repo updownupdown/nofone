@@ -4,6 +4,8 @@ import { store } from './store.js';
 import { h, esc, createRunAPI, Aborted, confetti } from './kit.js';
 import { lineChart } from './charts.js';
 import { seeded } from './stats.js';
+import { CONCEPTS, SHELVES, conceptById, conceptsFor } from './concepts.js';
+import { article, articleHtml } from './library.js';
 
 const main = document.getElementById('main');
 const tabbar = document.getElementById('tabbar');
@@ -20,6 +22,9 @@ const STATUS = {
 const ICON = {
   flask: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/></svg>',
   today: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>',
+  shelf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5c2.5-1 5-1 8 1 3-2 5.5-2 8-1v13c-2.5-1-5-1-8 1-3-2-5.5-2-8-1z"/><path d="M12 6.5v13"/></svg>',
+  search: '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4 4"/></svg>',
+  ext: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h4v4M13 3L7.5 8.5M11 9.5V13H3V5h3.5"/></svg>',
   book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h11a2 2 0 0 1 2 2v13H7a2 2 0 0 1-2-2z"/><path d="M5 17.5a2 2 0 0 1 2-2h11M9 8.5h5"/></svg>',
   trend: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 19.5h17"/><path d="M5 15.5l4.5-5 3.5 3 6-7"/><path d="M15 6.5h4v4"/></svg>',
   info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.1"/></svg>',
@@ -124,7 +129,7 @@ function dueList() {
 
 // ---------- Views ----------
 function tabs(active) {
-  const items = [['today', '#/', 'Today', ICON.today], ['notebook', '#/notebook', 'Notebook', ICON.book], ['trends', '#/trends', 'Trends', ICON.trend], ['about', '#/about', 'About', ICON.info]];
+  const items = [['today', '#/', 'Today', ICON.today], ['notebook', '#/notebook', 'Notebook', ICON.book], ['library', '#/library', 'Library', ICON.shelf], ['trends', '#/trends', 'Trends', ICON.trend], ['about', '#/about', 'About', ICON.info]];
   tabbar.innerHTML = `<div class="inner">${items.map(([k, href, label, ic]) => `<a href="${href}"${k === active ? ' aria-current="page"' : ''}><span class="pill">${ic}</span>${label}</a>`).join('')}</div>`;
 }
 
@@ -141,6 +146,27 @@ function rowFor(x, sub) {
   </a>`;
 }
 
+
+// ---------- Library ----------
+const readMap = () => store.pref('read', {});
+const isRead = (c) => !!readMap()[c.id];
+function setRead(c, on) { const m = { ...readMap() }; if (on) m[c.id] = Date.now(); else delete m[c.id]; store.setPref('read', m); }
+const shelfLabel = (id) => SHELVES.find((s) => s.id === id)?.label || id;
+function conceptRow(c) {
+  const read = isRead(c);
+  return `<a class="row" href="#/c/${encodeURIComponent(c.id)}">
+    <span class="ico${read ? ' done' : ''}">${read ? ICON.check : ICON.shelf}</span>
+    <span class="main"><span class="name" style="display:block">${esc(c.title)}</span><span class="sub" style="display:block">${esc(c.hook)}</span></span>
+    ${c.rel.length ? `<span class="badge plain" title="Has an experiment">Try it</span>` : ''}
+  </a>`;
+}
+function conceptOfDay() {
+  const unread = CONCEPTS.filter((c) => !isRead(c));
+  const pool = unread.length ? unread : CONCEPTS;
+  const rng = seeded(+dayKey().replace(/-/g, '') * 7 + 3);
+  return pool[Math.floor(rng() * pool.length)];
+}
+
 function viewToday() {
   tabs('today');
   const x = todayPick();
@@ -148,6 +174,7 @@ function viewToday() {
   const sc = scorecard();
   const due = dueList().filter((d) => d.x.id !== x.id);
   const recent = store.allRuns().reverse().slice(0, 4);
+  const cod = conceptOfDay();
   const ranToday = store.last(x.id) && dayKey(new Date(store.last(x.id).t)) === dayKey();
   const greeting = (() => { const hr = new Date().getHours(); return hr < 5 ? 'Late night' : hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening'; })();
   main.innerHTML = `
@@ -182,6 +209,14 @@ function viewToday() {
       <div style="margin-top:10px">${progressStrip()}</div>
     </section>
 
+    <section class="section"><span class="eyebrow">From the library</span>
+      <a class="card pad" href="#/c/${encodeURIComponent(cod.id)}" style="display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit">
+        <span class="ico${isRead(cod) ? ' done' : ''}" style="width:40px;height:40px;border-radius:12px">${ICON.shelf}</span>
+        <span style="flex:1;min-width:0"><span style="display:block;font-size:12px;color:var(--mute)">${esc(shelfLabel(cod.shelf))}</span><span style="display:block;font-size:17px;font-weight:500;line-height:1.3">${esc(cod.title)}</span><span style="display:block;font-size:14px;color:var(--ink2);margin-top:2px">${esc(cod.hook)}</span></span>
+        <span class="chev">${ICON.chev}</span>
+      </a>
+    </section>
+
     ${due.length ? `<section class="section"><span class="eyebrow">Worth repeating</span><div class="list">${due.map((d) => rowFor(d.x, d.why)).join('')}</div></section>` : ''}
 
     ${recent.length ? `<section class="section"><span class="eyebrow">Recent results</span><div class="list">${recent.map((r) => { const e = byId[r.id]; return e ? rowFor(e, `${agoText(r.t)} · ${r.summary || ''}`) : ''; }).join('')}</div></section>`
@@ -206,13 +241,23 @@ function viewNotebook() {
       </div>
       <div style="margin-top:12px">${progressStrip()}</div>
     </header>
-    <div class="chips" role="group" aria-label="Filter" style="margin-top:14px">${filters.map(([k, l]) => `<button class="chip" type="button" data-f="${k}" aria-pressed="${k === f}">${l}</button>`).join('')}</div>
-    ${CATEGORIES.map((c) => {
-      const xs = EXPERIMENTS.filter((x) => x.category === c.id && keep(x));
+    <label class="search" style="margin-top:14px">${ICON.search}<input id="nq" type="search" placeholder="Search ${EXPERIMENTS.length} experiments" autocomplete="off" value="${esc(store.pref('nbQ', ''))}"></label>
+    <div class="chips" role="group" aria-label="Filter" style="margin-top:10px">${filters.map(([k, l]) => `<button class="chip" type="button" data-f="${k}" aria-pressed="${k === f}">${l}</button>`).join('')}</div>
+    <div id="cats"></div>
+  </div>`;
+  const nq = main.querySelector('#nq');
+  const draw = () => {
+    const term = nq.value.trim().toLowerCase();
+    store.setPref('nbQ', nq.value);
+    const match = (x) => !term || displayTitle(x).toLowerCase().includes(term) || x.hook.toLowerCase().includes(term) || catLabel(x.category).toLowerCase().includes(term);
+    main.querySelector('#cats').innerHTML = `${CATEGORIES.map((c) => {
+      const xs = EXPERIMENTS.filter((x) => x.category === c.id && keep(x) && match(x));
       if (!xs.length) return '';
       return `<section class="section"><span class="eyebrow">${esc(c.label)} <span style="color:var(--faint)">· ${EXPERIMENTS.filter((x) => x.category === c.id && hasRun(x)).length}/${EXPERIMENTS.filter((x) => x.category === c.id).length}</span></span><div class="list">${xs.map((x) => rowFor(x)).join('')}</div></section>`;
-    }).join('') || '<div class="empty">Nothing here yet.</div>'}
-  </div>`;
+    }).join('') || '<div class="empty">Nothing here yet.</div>'}`;
+  };
+  nq.oninput = draw;
+  draw();
   main.querySelectorAll('[data-f]').forEach((b) => (b.onclick = () => { store.setPref('nbFilter', b.dataset.f); viewNotebook(); }));
 }
 
@@ -249,6 +294,14 @@ function historyHTML(x, runs) {
   return `<section class="section"><span class="eyebrow">Your history · ${runs.length} run${runs.length > 1 ? 's' : ''}</span><div class="stack" style="gap:10px">${chart}<div class="list">${rows}</div><button class="btn ghost sm" id="del-last" type="button" style="align-self:flex-start">Delete the latest run</button></div></section>`;
 }
 
+function nextUpHTML(x) {
+  const same = EXPERIMENTS.filter((e) => e.category === x.category && e.id !== x.id && !hasRun(e));
+  const other = EXPERIMENTS.filter((e) => e.id !== x.id && !hasRun(e));
+  const n = same[0] || other[0];
+  if (!n) return '';
+  return `<section class="section"><span class="eyebrow">Up next${same[0] ? ` in ${esc(catLabel(x.category).toLowerCase())}` : ''}</span><div class="list">${rowFor(n)}</div></section>`;
+}
+
 function viewExperiment(id, opts = {}) {
   const x = byId[id];
   if (!x) return viewNotFound();
@@ -280,7 +333,9 @@ function viewExperiment(id, opts = {}) {
       <div class="card pad prose"><div class="badges">${statusBadge(x)}</div>${x.replication.text}</div></section>
     ${x.extra ? `<section class="section"><span class="eyebrow">${esc(x.extra.title)}</span><div class="card pad prose">${x.extra.html}</div></section>` : ''}
     ${historyHTML(x, runs)}
+    ${conceptsFor(x.id).length ? `<section class="section"><span class="eyebrow">Further reading</span><div class="list">${conceptsFor(x.id).map(conceptRow).join('')}</div></section>` : ''}
     <section class="section"><span class="eyebrow">Sources</span><div class="card pad">${sourcesHTML(x)}</div></section>`}
+    ${fresh ? nextUpHTML(x) : ''}
 
     <div class="sticky-cta"><a class="btn dark block" href="#/run/${x.id}">${ran ? (x.oneShot ? 'Try it again (practice)' : 'Run again') : 'Start the experiment'}</a></div>
   </div>`;
@@ -376,7 +431,7 @@ function viewAbout() {
     </div></section>
 
     <section class="section"><div class="prose" style="font-size:13px;color:var(--mute);padding:0 4px 8px">
-      <p>${EXPERIMENTS.length} experiments. Citations are listed on each experiment's page. Not a diagnostic tool: these are short demonstrations, not clinical tests. Set in Outfit, under the SIL Open Font License.</p>
+      <p>${EXPERIMENTS.length} experiments. Citations are listed on each experiment's page. Not a diagnostic tool: these are short demonstrations, not clinical tests. Library articles come from Wikipedia under CC BY-SA 4.0. Set in Outfit, under the SIL Open Font License.</p>
     </div></section>
   </div>`;
   main.querySelector('#export').onclick = () => {
@@ -393,6 +448,87 @@ function viewAbout() {
   main.querySelector('#reset').onclick = () => openSheet(`<h2 style="font-size:22px">Erase your whole notebook?</h2><p class="lede">Every run of every experiment will be deleted from this device. Export first if you might want it back.</p><div class="btn-row" style="margin-top:18px"><button class="btn" data-close type="button">Cancel</button><button class="btn dark" id="confirm-reset" type="button">Erase</button></div>`, (sheet, close) => {
     sheet.querySelector('#confirm-reset').onclick = () => { store.clear(); close(); toast('Notebook erased'); viewAbout(); };
   });
+}
+
+
+function viewLibrary() {
+  tabs('library');
+  const f = store.pref('libFilter', 'all');
+  const filters = [['all', 'All'], ['unread', 'Unread'], ['read', 'Read'], ['try', 'With an experiment']];
+  const read = CONCEPTS.filter(isRead).length;
+  main.innerHTML = `
+  <div class="wrap">
+    <header class="page-head">
+      <div class="head-row"><span class="brand">${ICON.flask}N of One</span></div>
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-top:12px">
+        <h1 class="title">Library</h1>
+        <div style="font-size:13px;color:var(--ink2)"><b style="font-size:20px;font-weight:600;color:var(--teal)">${read}</b> / ${CONCEPTS.length} read</div>
+      </div>
+      <p class="lede">The ideas behind the experiments, and many more: biases, memory, perception, the self, and how psychology checks itself. Articles come from Wikipedia.</p>
+      <div class="strip" style="grid-template-columns:repeat(${CONCEPTS.length},minmax(0,1fr));margin-top:12px;gap:1px" aria-hidden="true">${CONCEPTS.map((c) => `<span class="${isRead(c) ? 'on' : ''}" style="height:6px"></span>`).join('')}</div>
+    </header>
+    <label class="search" style="margin-top:14px">${ICON.search}<input id="q" type="search" placeholder="Search ${CONCEPTS.length} concepts" autocomplete="off" value="${esc(store.pref('libQ', ''))}"></label>
+    <div class="chips" role="group" aria-label="Filter" style="margin-top:10px">${filters.map(([k, l]) => `<button class="chip" type="button" data-f="${k}" aria-pressed="${k === f}">${l}</button>`).join('')}</div>
+    <div id="shelves"></div>
+  </div>`;
+  const q = main.querySelector('#q');
+  const draw = () => {
+    const term = q.value.trim().toLowerCase();
+    store.setPref('libQ', q.value);
+    const keep = (c) => (f === 'all' || (f === 'unread' && !isRead(c)) || (f === 'read' && isRead(c)) || (f === 'try' && c.rel.length))
+      && (!term || c.title.toLowerCase().includes(term) || c.hook.toLowerCase().includes(term));
+    main.querySelector('#shelves').innerHTML = SHELVES.map((sh) => {
+      const cs = CONCEPTS.filter((c) => c.shelf === sh.id && keep(c));
+      if (!cs.length) return '';
+      const all = CONCEPTS.filter((c) => c.shelf === sh.id);
+      return `<section class="section"><span class="eyebrow">${esc(sh.label)} <span style="color:var(--faint)">· ${all.filter(isRead).length}/${all.length}</span></span><div class="list">${cs.map(conceptRow).join('')}</div></section>`;
+    }).join('') || '<div class="empty">No concepts match.</div>';
+  };
+  q.oninput = draw;
+  draw();
+  main.querySelectorAll('[data-f]').forEach((b) => (b.onclick = () => { store.setPref('libFilter', b.dataset.f); viewLibrary(); }));
+}
+
+async function viewConcept(id) {
+  const c = conceptById[id];
+  if (!c) return viewNotFound();
+  tabs('library');
+  const shelf = CONCEPTS.filter((k) => k.shelf === c.shelf);
+  const next = shelf[(shelf.indexOf(c) + 1) % shelf.length];
+  const rel = c.rel.map((r) => byId[r]).filter(Boolean);
+  main.innerHTML = `
+  <div class="wrap">
+    <header class="page-head">
+      <a class="back" href="#/library">${ICON.back}Library</a>
+      <div class="x-hero" style="margin-top:8px">
+        <span class="eyebrow">${esc(shelfLabel(c.shelf))}</span>
+        <h1 class="title">${esc(c.title)}</h1>
+        <p class="lede" id="desc">${esc(c.hook)}</p>
+      </div>
+    </header>
+    <section class="section"><div class="card pad prose" id="article"><p style="color:var(--mute)">Loading from Wikipedia…</p></div></section>
+    <div id="folds"></div>
+    ${rel.length ? `<section class="section"><span class="eyebrow">Try it on yourself</span><div class="list">${rel.map((x) => rowFor(x)).join('')}</div></section>` : ''}
+    <section class="section"><div class="btn-row"><button class="btn" id="mark" type="button"></button><a class="btn" href="#/c/${encodeURIComponent(next.id)}">Next ${ICON.chev}</a></div></section>
+    <p id="credit" style="font-size:12px;color:var(--mute);margin:14px 4px 0;line-height:1.5"></p>
+  </div>`;
+  const mark = main.querySelector('#mark');
+  const drawMark = () => { const r = isRead(c); mark.className = r ? 'btn' : 'btn teal'; mark.innerHTML = r ? `${ICON.check} Read` : 'Mark as read'; };
+  mark.onclick = () => { setRead(c, !isRead(c)); drawMark(); if (isRead(c)) toast(`${CONCEPTS.filter(isRead).length} of ${CONCEPTS.length} read`); };
+  drawMark();
+  try {
+    const a = await article(c.wiki);
+    if (location.hash !== `#/c/${encodeURIComponent(id)}` && location.hash !== `#/c/${id}`) return;
+    const { intro, folds } = articleHtml(a);
+    main.querySelector('#article').innerHTML = `
+      ${a.thumb ? `<img src="${esc(a.thumb)}" alt="" style="width:100%;max-height:220px;object-fit:contain;border-radius:10px;background:var(--sunk)" loading="lazy">` : ''}
+      ${a.desc ? `<p style="font-size:13px;color:var(--mute);text-transform:none">${esc(a.desc)}</p>` : ''}
+      ${intro}`;
+    if (folds) main.querySelector('#folds').innerHTML = `<section class="section"><span class="eyebrow">In depth · about ${Math.max(1, Math.round(a.words / 230))} min</span><div class="list">${folds}</div></section>`;
+    main.querySelector('#credit').innerHTML = `From the Wikipedia article <a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)} ${ICON.ext}</a>, available under CC BY-SA 4.0.`;
+  } catch (e) {
+    main.querySelector('#article').innerHTML = `<p>This article couldn't be loaded. ${navigator.onLine ? 'Wikipedia may be busy; try again in a moment.' : 'You seem to be offline, and it has not been opened before on this device.'}</p><p><a href="https://en.m.wikipedia.org/wiki/${encodeURIComponent(c.wiki.replace(/ /g, '_'))}" target="_blank" rel="noopener">Open it on Wikipedia</a></p>`;
+  }
 }
 
 function viewNotFound() {
@@ -434,7 +570,13 @@ async function startRun(id) {
   runRoot.append(
     h('div', { class: 'run-top' }, closeBtn, h('div', { class: 'x-name' }, displayTitle(x)), h('div', { style: 'width:40px' })),
     h('div', { class: 'run-bar' }, bar), stage);
-  closeBtn.onclick = () => { controller.abort(); leave(); };
+  let started = false;
+  closeBtn.onclick = () => {
+    if (!started) { controller.abort(); leave(); return; }
+    openSheet(`<h2 style="font-size:22px">Stop this run?</h2><p class="lede">Nothing from this run will be saved.</p><div class="btn-row" style="margin-top:18px"><button class="btn" data-close type="button">Keep going</button><button class="btn dark" id="confirm-stop" type="button">Stop</button></div>`, (sheet, close) => {
+      sheet.querySelector('#confirm-stop').onclick = () => { close(); controller.abort(); leave(); };
+    });
+  };
   let lock = null;
   try { lock = await navigator.wakeLock?.request('screen'); } catch (e) { /* not available */ }
   const api = createRunAPI({
@@ -445,6 +587,7 @@ async function startRun(id) {
   try {
     const intro = [x.intro, practice ? '<p class="callout plain">You have done this one before, so this run is practice. Your first result stays as the one that counts.</p>' : ''].join('');
     await api.screen({ eyebrow: `${x.minutes} min${isHidden(x) ? '' : ` · ${catLabel(x.category)}`}`, title: displayTitle(x), body: intro || esc(x.hook), button: 'Begin' });
+    started = true;
     api.progress(0.02);
     const result = await x.run(api);
     if (!result) throw new Aborted();
@@ -484,6 +627,8 @@ function route() {
   if (!parts.length) viewToday();
   else if (parts[0] === 'notebook') viewNotebook();
   else if (parts[0] === 'x' && parts[1]) viewExperiment(parts[1], { fresh: params.get('fresh') === '1' });
+  else if (parts[0] === 'library') viewLibrary();
+  else if (parts[0] === 'c' && parts[1]) viewConcept(decodeURIComponent(parts[1]));
   else if (parts[0] === 'trends') viewTrends();
   else if (parts[0] === 'about') viewAbout();
   else viewNotFound();

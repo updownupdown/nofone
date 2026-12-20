@@ -4,7 +4,9 @@ Classic psychology experiments you run on yourself. Each one recreates a publish
 
 Live at https://updownupdown.github.io/nofone/
 
-- **29 experiments** across perception, attention, memory, judgement, and mind and body: Stroop, Simon, flanker, visual search, attentional blink, inattentional blindness, reaction time, Hick's law, Müller-Lyer, mental rotation, change blindness, number sense, digit span, Corsi blocks, serial position, false memory (DRM), levels of processing, anchoring, the Linda problem, base rates, the cognitive reflection test, framing, overconfidence, randomness, time perception, mere exposure, power posing, facial feedback and ego depletion.
+- **50 experiments** across perception, illusions, attention, memory, judgement, and mind and body: from Stroop, Posner cueing and task switching to Sternberg scanning, false memory, Wason's four cards, the Ellsberg urns, hindsight bias and delay discounting.
+- **11 measurable illusions:** Müller-Lyer, Ebbinghaus, Ponzo, Poggendorff, vertical–horizontal, simultaneous contrast, café wall, Kanizsa, afterimages, Troxler fading and the motion aftereffect.
+- **Library:** 178 psychological concepts, biases and research ideas, read from Wikipedia in the app (cached for offline), each linked to the experiments where you can meet it.
 - **Replication badges:** replicated, mixed evidence, failed to replicate, or reliable measure, each with sources.
 - **Blind experiments** keep their real name and purpose hidden until you have done them.
 - **N-of-1 trials:** power posing, facial feedback and ego depletion alternate conditions across days and compare you with yourself.

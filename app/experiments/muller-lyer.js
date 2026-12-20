@@ -96,7 +96,7 @@ const pct1 = (v) => `${(Math.round(v * 10) / 10).toFixed(Math.abs(v) < 10 ? 1 : 
 export default {
   id: 'muller-lyer',
   title: 'The Müller-Lyer illusion',
-  category: 'perception',
+  category: 'illusions',
   minutes: 3,
   blind: false,
   oneShot: false,
