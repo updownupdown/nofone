@@ -6,7 +6,7 @@ Live at https://updownupdown.github.io/nofone/
 
 - **50 experiments** across perception, illusions, attention, memory, judgement, and mind and body: from Stroop, Posner cueing and task switching to Sternberg scanning, false memory, Wason's four cards, the Ellsberg urns, hindsight bias and delay discounting.
 - **11 measurable illusions:** Müller-Lyer, Ebbinghaus, Ponzo, Poggendorff, vertical–horizontal, simultaneous contrast, café wall, Kanizsa, afterimages, Troxler fading and the motion aftereffect.
-- **Library:** 178 psychological concepts, biases and research ideas, read from Wikipedia in the app (cached for offline), each linked to the experiments where you can meet it.
+- **Library:** 177 psychological concepts, biases and research ideas, read from Wikipedia in the app (cached for offline), each linked to the experiments where you can meet it.
 - **Replication badges:** replicated, mixed evidence, failed to replicate, or reliable measure, each with sources.
 - **Blind experiments** keep their real name and purpose hidden until you have done them.
 - **N-of-1 trials:** power posing, facial feedback and ego depletion alternate conditions across days and compare you with yourself.

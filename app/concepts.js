@@ -124,7 +124,7 @@ const RAW = [
   ['Opponent process', 'illusions', 'Colour vision built from opposing pairs: red and green, blue and yellow.', ['afterimage']],
   ['Troxler\u2019s fading', 'illusions', 'Hold your gaze still and blurry shapes around it disappear.', ['troxler']],
   ['Motion aftereffect', 'illusions', 'After watching motion, still things seem to drift the other way.', ['motion-aftereffect']],
-  ['Illusory contours', 'illusions', 'Edges the brain draws where none exist.', ['kanizsa']],
+  ['Illusory contour', 'illusions', 'Edges the brain draws where none exist.', ['kanizsa']],
   ['Gestalt psychology', 'illusions', 'The whole is something other than the sum of its parts.', ['kanizsa']],
 
   // Social psychology
@@ -167,7 +167,6 @@ const RAW = [
   // Self and consciousness
   ['Self-concept', 'self', 'The picture you hold of who you are.', ['levels']],
   ['Introspection illusion', 'self', 'We think we can see our own motives clearly. We usually cannot.', []],
-  ['Choice blindness', 'self', 'Defending choices we never actually made.', []],
   ['Confabulation', 'self', 'Sincere explanations made up to fill gaps.', []],
   ['Metacognition', 'self', 'Thinking about your own thinking, and knowing what you know.', ['overconfidence']],
   ['Theory of mind', 'self', 'Understanding that others have beliefs different from yours.', []],
@@ -207,7 +206,7 @@ const RAW = [
   ['Demand characteristics', 'methods', 'Participants guessing the hypothesis and playing along.', ['power-posing', 'facial-feedback']],
   ['Observer-expectancy effect', 'methods', 'A researcher\u2019s expectations leaking into the results.', []],
   ['Hawthorne effect', 'methods', 'People behave differently when they know they are watched.', []],
-  ['N of 1 trial', 'methods', 'A trial with one participant, alternating conditions over time.', ['power-posing', 'facial-feedback', 'ego-depletion']],
+  ['N-of-1 trial', 'methods', 'A trial with one participant, alternating conditions over time.', ['power-posing', 'facial-feedback', 'ego-depletion']],
   ['Single-subject research', 'methods', 'Studying one person carefully and repeatedly.', ['digit-span']],
   ['Texas sharpshooter fallacy', 'methods', 'Drawing the target around wherever the bullets landed.', ['randomness']],
 ];
