@@ -33,7 +33,7 @@ function keypad(api, { title, n }) {
   };
   const pad = h('div', { style: 'display:grid;grid-template-columns:repeat(3,1fr);gap:8px' });
   const done = h('button', { class: 'btn dark block', type: 'button' }, 'Done');
-  for (const k of ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'ok']) {
+  for (const k of ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'ok', '0', 'del']) {
     if (k === 'ok') { pad.append(h('div')); continue; }
     const b = h('button', { type: 'button', class: 'btn', style: 'height:58px;font-size:22px', 'aria-label': k === 'del' ? 'Delete' : k }, k === 'del' ? '⌫' : k);
     b.onclick = () => { if (k === 'del') typed.pop(); else if (typed.length < 14) typed.push(+k); render(); };
@@ -54,7 +54,7 @@ async function block(api, { backward, start, p0, p1 }) {
   while (len <= 12) {
     let correct = 0;
     for (let k = 0; k < 2; k++) {
-      api.progress(p0 + Math.min(1, (len - start) / (9 - start)) * (p1 - p0));
+      api.progress(p0 + Math.min(1, (len - start + 0.5 * k + 0.25) / (9 - start)) * (p1 - p0));
       const seq = sequence(len);
       await present(api, seq, backward ? 'Remember them, then say them backwards' : 'Remember the digits');
       const ans = await keypad(api, { title: backward ? 'Type them in reverse order' : 'Type them in order', n: len });

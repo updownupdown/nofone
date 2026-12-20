@@ -23,7 +23,6 @@ jobs:
         run: |
           mkdir _site
           cp -r index.html manifest.webmanifest sw.js .nojekyll app icons fonts _site/
-          cp dev-seed.html dev-samples.json _site/ 2>/dev/null || true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

@@ -123,13 +123,13 @@ export function createRunAPI({ stage, bar, signal, history, usedFn, markUsedFn, 
       const field = h('input', { id, class: 'field', type: type === 'number' ? 'text' : type, inputmode: type === 'number' ? 'decimal' : null, placeholder, autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'done' });
       const err = h('div', { class: 'feedback bad', 'aria-live': 'polite' });
       const go = h('button', { class: 'btn dark block', type: 'submit' }, button);
-      const form = h('form', { class: 'foot', novalidate: true }, go);
-      const el = h('div', { class: 'screen' },
+      const form = h('form', { class: 'screen', novalidate: true },
         eyebrow && h('div', { class: 'eyebrow teal' }, eyebrow),
         title && h('h2', {}, title), body && h('div', { class: 'body', html: body }), figure && htmlNode(figure),
         h('div', {}, label && h('label', { class: 'field-label', for: id }, label),
           h('div', { style: 'display:flex;align-items:center;gap:8px' }, field, suffix && h('span', { style: 'color:var(--mute);flex:none' }, suffix)), err),
-        form);
+        h('div', { class: 'foot' }, go));
+      const el = form;
       api.show(el, { cls: 'allow-select' });
       setTimeout(() => field.focus(), 60);
       return untilAbort(new Promise((r) => {

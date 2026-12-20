@@ -139,6 +139,7 @@ export default {
         ['Errors', `${d.errors} of ${d.n}`],
         ...(prev.length ? [['Your average before', `${Math.round(mean(prev.map((r) => r.metrics.interference)))} ms`]] : []),
       ],
+      note: m.accuracy < 0.8 ? `You got ${Math.round((1 - m.accuracy) * 100)}% of the words wrong, so these times rest on fewer trials than usual. Slowing down a little next time will give a cleaner number.` : undefined,
       showed: shows,
       summary: inter >= 0 ? `${inter} ms slower on clashing words` : `${-inter} ms faster on clashing words`,
     };

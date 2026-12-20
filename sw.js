@@ -1,6 +1,6 @@
 // N of One's offline worker. Network first, so a reload always shows the newest app;
 // the cache is only for running experiments offline.
-const VERSION = 'nofone-2026-12-20a';
+const VERSION = 'nofone-2026-12-20b';
 const FILES = [
   './', './index.html', './manifest.webmanifest', './app/styles.css', './app/main.js', './app/catalog.js', './app/kit.js', './app/store.js', './app/stats.js', './app/charts.js',
   './app/experiments/anchoring.js', './app/experiments/attentional-blink.js', './app/experiments/base-rates.js', './app/experiments/change-blindness.js', './app/experiments/corsi.js', './app/experiments/crt.js', './app/experiments/digit-span.js', './app/experiments/drm.js', './app/experiments/ego-depletion.js', './app/experiments/facial-feedback.js', './app/experiments/flanker.js', './app/experiments/framing.js', './app/experiments/hick.js', './app/experiments/inattentional-blindness.js', './app/experiments/levels.js', './app/experiments/linda.js', './app/experiments/mental-rotation.js', './app/experiments/mere-exposure.js', './app/experiments/muller-lyer.js', './app/experiments/numerosity.js', './app/experiments/overconfidence.js', './app/experiments/power-posing.js', './app/experiments/randomness.js', './app/experiments/reaction-time.js', './app/experiments/serial-position.js', './app/experiments/simon.js', './app/experiments/stroop.js', './app/experiments/time-reproduction.js', './app/experiments/visual-search.js', 

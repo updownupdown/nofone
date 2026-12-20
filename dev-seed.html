@@ -1,2 +1,0 @@
-<!doctype html><meta charset="utf-8"><title>Seed</title><p id="m">Seeding…</p>
-<script>fetch('./dev-samples.json').then(r=>r.json()).then(d=>{localStorage.setItem('nofone.v1',JSON.stringify(d));document.getElementById('m').textContent='Seeded '+Object.keys(d.runs).length;location.href='./#/';});</script>
