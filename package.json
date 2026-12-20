@@ -1,0 +1,6 @@
+{
+  "name": "nofone",
+  "private": true,
+  "type": "module",
+  "description": "N of One: classic psychology experiments you run on yourself. Static site, no build step."
+}
