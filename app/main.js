@@ -175,10 +175,11 @@ function progressStrip(cols = EXPERIMENTS.length) {
 const listBadge = (x) => (isHidden(x) || x.replication.status === 'replicated' ? '' : statusBadge(x));
 
 function rowFor(x, sub) {
+  // Rows with a line of their own (recent results, what to repeat) skip the badge: the line is the point there.
   return `<a class="row" href="#/x/${x.id}">
     ${mark(catIcon(x.category), hasRun(x), esc(catLabel(x.category)))}
     <span class="main"><span class="name">${esc(displayTitle(x))}</span><span class="sub">${esc(sub ?? (lastSummary(x) || x.hook))}</span></span>
-    ${listBadge(x)}<span class="chev">${ICON.chev}</span>
+    ${sub == null ? listBadge(x) : ''}<span class="chev">${ICON.chev}</span>
   </a>`;
 }
 
