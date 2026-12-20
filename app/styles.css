@@ -63,6 +63,18 @@ svg { display: block; }
 .head-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; }
 .eyebrow { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); font-weight: 500; }
 .eyebrow.teal { color: var(--teal); }
+.group-head { display: inline-flex; align-items: center; gap: 7px; }
+.section > .group-head { display: flex; }
+.group-head .gi { display: grid; place-items: center; color: var(--teal); }
+.group-head .gi svg { width: 15px; height: 15px; stroke-width: 1.9; }
+.group-head .count { color: var(--faint); letter-spacing: .06em; margin-left: auto; padding-right: 2px; }
+.title-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.title-side { font-size: 13px; color: var(--ink2); white-space: nowrap; padding-bottom: 4px; font-variant-numeric: tabular-nums; }
+.title-side b { font-size: 20px; font-weight: 600; color: var(--teal); }
+.head-strip { margin-top: 14px; }
+.meter { height: 6px; border-radius: 3px; background: #D5DCD9; overflow: hidden; }
+.meter span { display: block; height: 100%; min-width: 0; background: var(--teal); border-radius: 3px; }
+.footnote { font-size: 13px; color: var(--mute); margin: 8px 4px 0; }
 .title { font-size: 30px; line-height: 1.12; margin-top: 4px; }
 .title.sm { font-size: 26px; }
 .lede { font-size: 15px; color: var(--ink2); margin-top: 8px; }
@@ -94,8 +106,21 @@ svg { display: block; }
   width: 30px; height: 30px; border-radius: 9px; flex: none; display: grid; place-items: center;
   background: var(--teal-l); color: var(--teal);
 }
+.ico { position: relative; }
 .ico.done { background: var(--teal); color: #fff; }
-.ico svg { width: 15px; height: 15px; }
+.ico svg { width: 17px; height: 17px; }
+.ico.lg { width: 40px; height: 40px; border-radius: 12px; }
+.ico.lg svg { width: 20px; height: 20px; }
+.ico .tick {
+  position: absolute; right: -4px; bottom: -4px; width: 15px; height: 15px; border-radius: 50%;
+  background: var(--card); color: var(--teal); display: grid; place-items: center; box-shadow: 0 0 0 1.5px var(--card);
+}
+.ico .tick svg { width: 13px; height: 13px; }
+.row .name, .row .sub { display: block; }
+.row .badge { flex: none; }
+.has-x { flex: none; width: 24px; height: 24px; display: grid; place-items: center; color: var(--teal); opacity: .75; }
+.has-x svg { width: 16px; height: 16px; }
+.row .chev { margin-left: -4px; }
 
 .badge {
   display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 500; line-height: 1;
@@ -134,6 +159,11 @@ svg { display: block; }
 .btn.ghost { background: transparent; border-color: transparent; color: var(--ink2); }
 .btn.ghost:hover { background: var(--sunk); }
 .btn.sm { height: 40px; font-size: 14px; padding: 0 14px; border-radius: 11px; }
+.btn > svg { width: 18px; height: 18px; flex: none; }
+.btn.sm > svg { width: 16px; height: 16px; }
+.btn .i14 svg { width: 15px; height: 15px; }
+.btn.ghost.danger { color: var(--bad); }
+.btn.ghost.danger:hover { background: var(--bad-bg); }
 .btn.block { width: 100%; }
 .btn[disabled] { opacity: .45; pointer-events: none; }
 .btn-row { display: flex; gap: 10px; }
@@ -141,7 +171,19 @@ svg { display: block; }
 
 /* ---------- Today ---------- */
 .today-card { display: flex; flex-direction: column; gap: 12px; }
-.today-meta { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--mute); }
+.today-meta { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--mute); min-height: 24px; }
+.today-meta > span { display: inline-flex; align-items: center; gap: 5px; }
+.today-meta svg { width: 15px; height: 15px; }
+.today-meta .cat { color: var(--teal); font-weight: 500; }
+.today-meta .spacer { flex: 1; }
+.link-card { display: flex; gap: 14px; align-items: center; text-decoration: none; color: inherit; }
+.link-card:hover { color: inherit; border-color: var(--teal-m); }
+.link-card .main { flex: 1; min-width: 0; }
+.link-card .kicker { display: block; font-size: 12px; color: var(--mute); }
+.link-card .lc-title { display: block; font-size: 17px; font-weight: 500; line-height: 1.3; }
+.link-card .lc-sub { display: block; font-size: 14px; color: var(--ink2); margin-top: 2px; }
+.link-card .chev { color: var(--faint); flex: none; }
+.stat .v .nil { color: var(--faint); font-weight: 400; }
 .today-title { font-size: 28px; line-height: 1.15; }
 .today-hook { font-size: 15px; color: var(--ink2); }
 .today-art { height: 150px; border-radius: 12px; background: var(--teal-l); display: grid; place-items: center; overflow: hidden; color: var(--teal); }
@@ -167,6 +209,8 @@ svg { display: block; }
 .prose li + li { margin-top: 4px; }
 .sources { font-size: 13px; line-height: 1.45; color: var(--ink2); display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .sources li { padding-left: 14px; position: relative; }
+.src-link { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; font-size: 12px; }
+.src-link svg { width: 12px; height: 12px; }
 .sources li::before { content: ''; position: absolute; left: 2px; top: 8px; width: 5px; height: 5px; border-radius: 50%; background: var(--teal-m); }
 .callout { border-radius: 12px; padding: 12px 14px; font-size: 14px; line-height: 1.5; }
 .callout.teal { background: var(--teal-l); color: var(--teal-d); }
@@ -206,6 +250,13 @@ details.fold .fold-body { padding: 0 16px 16px; }
 .seg button[aria-pressed="true"] { background: var(--card); box-shadow: 0 1px 2px rgba(0,0,0,.06); }
 .empty { padding: 28px 18px; text-align: center; color: var(--mute); font-size: 15px; }
 .empty svg { margin: 0 auto 10px; color: var(--teal-m); }
+.empty > svg { width: 44px; height: 44px; }
+.empty p + p { margin-top: 6px; font-size: 14px; }
+.empty .empty-title { color: var(--ink); font-weight: 500; }
+.wrap-sub { white-space: normal !important; }
+.skeleton { display: flex; flex-direction: column; gap: 10px; padding: 4px 0; }
+.skeleton i { display: block; height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--sunk) 0%, #F4F6F5 50%, var(--sunk) 100%); background-size: 200% 100%; animation: shimmer 1.3s linear infinite; }
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 
 /* ---------- Tab bar ---------- */
 .tabbar {

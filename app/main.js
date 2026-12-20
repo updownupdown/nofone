@@ -38,6 +38,41 @@ const ICON = {
   once: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 5v6"/></svg>',
   empty: '<svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 40h36"/><path d="M10 32l8-9 6 5 12-14"/><path d="M30 14h6v6"/></svg>',
 };
+// Line icons on a 24 grid, drawn in the same 1.7 stroke as the tab bar.
+const ic = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+Object.assign(ICON, {
+  eye: ic('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>'),
+  arrows: ic('<path d="M7 8h10M4.5 5.5 7 8 4.5 10.5M19.5 5.5 17 8l2.5 2.5M7 16h10M9.5 13.5 7 16l2.5 2.5M14.5 13.5 17 16l-2.5 2.5"/>'),
+  target: ic('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".6" fill="currentColor"/>'),
+  layers: ic('<path d="M12 3.5 20.5 8 12 12.5 3.5 8z"/><path d="M3.5 12 12 16.5 20.5 12"/><path d="M3.5 16 12 20.5 20.5 16"/>'),
+  scales: ic('<path d="M12 4v16M8.5 20h7M5 7.5h14M12 5.5 5 7.5M12 5.5l7 2"/><path d="M5 7.5 2.5 13.5h5zM19 7.5l-2.5 6h5z"/><path d="M2.5 13.5a2.5 2.5 0 0 0 5 0M16.5 13.5a2.5 2.5 0 0 0 5 0"/>'),
+  person: ic('<circle cx="12" cy="7" r="3.2"/><path d="M5.5 20.5c.6-4 3.2-6.5 6.5-6.5s5.9 2.5 6.5 6.5"/>'),
+  people: ic('<circle cx="9" cy="8" r="3"/><path d="M3 19.5c.5-3.5 2.8-5.5 6-5.5s5.5 2 6 5.5"/><path d="M15.5 5.2a3 3 0 0 1 0 5.6M17.5 14.3c2 .7 3.2 2.5 3.5 5.2"/>'),
+  heart: ic('<path d="M12 19.5s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7.5 2.5c0 5.4-7.5 10-7.5 10z"/>'),
+  sprout: ic('<path d="M12 20.5V11"/><path d="M12 11C12 7.5 9.5 5 5.5 5c0 3.5 2.5 6 6.5 6zM12 13.5c0-3 2.2-5.5 6.5-5.5 0 3-2.2 5.5-6.5 5.5z"/>'),
+  bars: ic('<path d="M4 20h16M7 16.5v-5M12 16.5V6.5M17 16.5v-8"/>'),
+  self: ic('<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17 4.25 4.25 0 0 0 0-8.5 4.25 4.25 0 0 1 0-8.5z"/>'),
+  shuffle: ic('<path d="M3.5 7H7c4 0 6 10 10 10h3.5M3.5 17H7c1.4 0 2.5-1.3 3.5-3M13.5 10c1-1.7 2.1-3 3.5-3h3.5M18 4.5 20.5 7 18 9.5M18 14.5l2.5 2.5-2.5 2.5"/>'),
+  download: ic('<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>'),
+  upload: ic('<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 19.5h14"/>'),
+  trash: ic('<path d="M4.5 7h15M10 7V4.5h4V7M6.5 7l1 12.5h9l1-12.5M10 11v5M14 11v5"/>'),
+  play: ic('<path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke-width="1.2"/>'),
+});
+// Groups get their own mark so a long list can be scanned by shape as well as by heading.
+const CAT_ICON = { perception: ICON.eye, illusions: ICON.arrows, attention: ICON.target, memory: ICON.layers, judgement: ICON.scales, self: ICON.person };
+const SHELF_ICON = { biases: ICON.scales, memory: ICON.layers, attention: ICON.eye, illusions: ICON.arrows, social: ICON.people, emotion: ICON.heart, self: ICON.self, learning: ICON.sprout, methods: ICON.bars };
+const catIcon = (c) => CAT_ICON[c] || ICON.flask;
+const shelfIcon = (s) => SHELF_ICON[s] || ICON.shelf;
+/** The round mark at the start of a row: the group's icon, filled in once done, with a small tick. */
+const mark = (icon, done, label = '') => `<span class="ico${done ? ' done' : ''}"${label ? ` title="${label}"` : ''}>${icon}${done ? `<i class="tick">${ICON.check}</i>` : ''}</span>`;
+/** A section label with its group icon. */
+const groupHead = (icon, label, count) => `<span class="eyebrow group-head"><span class="gi">${icon}</span>${esc(label)}${count ? ` <span class="count">${count}</span>` : ''}</span>`;
+/** The top of a tab page: one layout everywhere so the title never jumps between tabs. */
+const pageHead = (title, { right = '', lede = '', after = '' } = {}) => `<header class="page-head">
+  <div class="title-row"><h1 class="title">${title}</h1>${right ? `<div class="title-side">${right}</div>` : ''}</div>
+  ${lede ? `<p class="lede">${lede}</p>` : ''}${after}</header>`;
+const tally = (n, of, word) => `<b>${n}</b> / ${of} ${word}`;
+const SKELETON = '<div class="skeleton" role="status" aria-label="Loading from Wikipedia"><i style="width:92%"></i><i></i><i style="width:84%"></i><i style="width:96%"></i><i style="width:60%"></i></div>';
 
 // ---------- Helpers ----------
 const fmtDate = (t, opts = { month: 'short', day: 'numeric' }) => new Date(t).toLocaleDateString(undefined, opts);
@@ -137,12 +172,14 @@ function progressStrip(cols = EXPERIMENTS.length) {
   return `<div class="strip" style="grid-template-columns:repeat(${cols},minmax(0,1fr))" aria-hidden="true">${EXPERIMENTS.map((x) => `<span class="${hasRun(x) ? 'on' : ''}"></span>`).join('')}</div>`;
 }
 
+/** In lists, only the exceptions get a badge: most effects replicated, so that one is the quiet default. */
+const listBadge = (x) => (isHidden(x) || x.replication.status === 'replicated' ? '' : statusBadge(x));
+
 function rowFor(x, sub) {
-  const run = hasRun(x);
   return `<a class="row" href="#/x/${x.id}">
-    <span class="ico${run ? ' done' : ''}">${run ? ICON.check : ICON.plus}</span>
-    <span class="main"><span class="name" style="display:block">${esc(displayTitle(x))}</span><span class="sub" style="display:block">${esc(sub ?? (lastSummary(x) || x.hook))}</span></span>
-    ${!isHidden(x) ? statusBadge(x) : `<span class="badge plain">${x.minutes} min</span>`}
+    ${mark(catIcon(x.category), hasRun(x), esc(catLabel(x.category)))}
+    <span class="main"><span class="name">${esc(displayTitle(x))}</span><span class="sub">${esc(sub ?? (lastSummary(x) || x.hook))}</span></span>
+    ${listBadge(x)}<span class="chev">${ICON.chev}</span>
   </a>`;
 }
 
@@ -157,9 +194,9 @@ const shelfLabel = (id) => SHELVES.find((s) => s.id === id)?.label || id;
 function conceptRow(c) {
   const read = isRead(c);
   return `<a class="row" href="#/c/${encodeURIComponent(c.id)}">
-    <span class="ico${read ? ' done' : ''}">${read ? ICON.check : ICON.shelf}</span>
-    <span class="main"><span class="name" style="display:block">${esc(c.title)}</span><span class="sub" style="display:block">${esc(c.hook)}</span></span>
-    ${spoils(c).length ? '<span class="badge mix">Try first</span>' : c.rel.length ? '<span class="badge plain">Try it</span>' : ''}
+    ${mark(shelfIcon(c.shelf), read, esc(shelfLabel(c.shelf)))}
+    <span class="main"><span class="name">${esc(c.title)}</span><span class="sub">${esc(c.hook)}</span></span>
+    ${spoils(c).length ? '<span class="badge mix">Try first</span>' : c.rel.length ? `<span class="has-x" title="Has an experiment to try">${ICON.flask}<span class="sr">Has an experiment</span></span>` : ''}<span class="chev">${ICON.chev}</span>
   </a>`;
 }
 function conceptOfDay() {
@@ -190,14 +227,14 @@ function viewToday() {
     <section class="section">
       <span class="eyebrow">Today's experiment</span>
       <div class="card hero today-card">
-        <div class="today-meta"><span>${esc(catLabel(x.category))} · ${x.minutes} min</span><span>${hasRun(x) ? `Run ${store.count(x.id)}×` : 'New'}</span></div>
+        <div class="today-meta"><span class="cat">${catIcon(x.category)}${esc(catLabel(x.category))}</span><span class="dotsep">${ICON.clock}${x.minutes} min</span><span class="spacer"></span><span>${hasRun(x) ? `Run ${store.count(x.id)}×` : '<span class="badge you">New</span>'}</span></div>
         <h2 class="today-title">${esc(displayTitle(x))}</h2>
         <p class="today-hook">${esc(x.hook)}</p>
         <div class="today-art">${x.art || defaultArt(x)}</div>
         ${ranToday ? `<div class="callout teal">Done today. ${esc(lastSummary(x) || '')}</div>` : ''}
         <div class="btn-row">
-          <a class="btn dark" href="#/run/${x.id}">${ranToday ? 'Run again' : 'Start'}</a>
-          <button class="btn" id="another" type="button" style="flex:0 0 auto">Another</button>
+          <a class="btn dark" href="#/run/${x.id}">${ICON.play}${ranToday ? 'Run again' : 'Start'}</a>
+          <button class="btn" id="another" type="button" style="flex:0 0 auto">${ICON.shuffle}Another</button>
         </div>
       </div>
     </section>
@@ -205,16 +242,16 @@ function viewToday() {
     <section class="section">
       <div class="statline">
         <div class="stat"><div class="k">Experiments run</div><div class="v">${done}<small> / ${EXPERIMENTS.length}</small></div></div>
-        <div class="stat"><div class="k">Showed in you</div><div class="v">${sc.shown}<small> / ${sc.shown + sc.notShown}</small></div></div>
+        <div class="stat"><div class="k">Showed in you</div><div class="v">${sc.shown + sc.notShown ? `${sc.shown}<small> / ${sc.shown + sc.notShown}</small>` : '<span class="nil">–</span>'}</div></div>
         <div class="stat"><div class="k">Total runs</div><div class="v">${store.allRuns().length}</div></div>
       </div>
       <div style="margin-top:10px">${progressStrip()}</div>
     </section>
 
     <section class="section"><span class="eyebrow">From the library</span>
-      <a class="card pad" href="#/c/${encodeURIComponent(cod.id)}" style="display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit">
-        <span class="ico${isRead(cod) ? ' done' : ''}" style="width:40px;height:40px;border-radius:12px">${ICON.shelf}</span>
-        <span style="flex:1;min-width:0"><span style="display:block;font-size:12px;color:var(--mute)">${esc(shelfLabel(cod.shelf))}</span><span style="display:block;font-size:17px;font-weight:500;line-height:1.3">${esc(cod.title)}</span><span style="display:block;font-size:14px;color:var(--ink2);margin-top:2px">${esc(cod.hook)}</span></span>
+      <a class="card pad link-card" href="#/c/${encodeURIComponent(cod.id)}">
+        <span class="ico lg${isRead(cod) ? ' done' : ''}">${shelfIcon(cod.shelf)}</span>
+        <span class="main"><span class="kicker">${esc(shelfLabel(cod.shelf))}</span><span class="lc-title">${esc(cod.title)}</span><span class="lc-sub">${esc(cod.hook)}</span></span>
         <span class="chev">${ICON.chev}</span>
       </a>
     </section>
@@ -235,14 +272,7 @@ function viewNotebook() {
   const done = EXPERIMENTS.filter(hasRun).length;
   main.innerHTML = `
   <div class="wrap">
-    <header class="page-head">
-      <div class="head-row"><span class="brand">${ICON.flask}N of One</span></div>
-      <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-top:12px">
-        <h1 class="title">Lab notebook</h1>
-        <div style="font-size:13px;color:var(--ink2)"><b style="font-size:20px;font-weight:600;color:var(--teal)">${done}</b> / ${EXPERIMENTS.length} run</div>
-      </div>
-      <div style="margin-top:12px">${progressStrip()}</div>
-    </header>
+    ${pageHead('Lab notebook', { right: tally(done, EXPERIMENTS.length, 'run'), after: `<div class="head-strip">${progressStrip()}</div>` })}
     <label class="search" style="margin-top:14px">${ICON.search}<input id="nq" type="search" placeholder="Search ${EXPERIMENTS.length} experiments" autocomplete="off" value="${esc(store.pref('nbQ', ''))}"></label>
     <div class="chips" role="group" aria-label="Filter" style="margin-top:10px">${filters.map(([k, l]) => `<button class="chip" type="button" data-f="${k}" aria-pressed="${k === f}">${l}</button>`).join('')}</div>
     <div id="cats"></div>
@@ -255,8 +285,10 @@ function viewNotebook() {
     main.querySelector('#cats').innerHTML = `${CATEGORIES.map((c) => {
       const xs = EXPERIMENTS.filter((x) => x.category === c.id && keep(x) && match(x));
       if (!xs.length) return '';
-      return `<section class="section"><span class="eyebrow">${esc(c.label)} <span style="color:var(--faint)">· ${EXPERIMENTS.filter((x) => x.category === c.id && hasRun(x)).length}/${EXPERIMENTS.filter((x) => x.category === c.id).length}</span></span><div class="list">${xs.map((x) => rowFor(x)).join('')}</div></section>`;
-    }).join('') || '<div class="empty">Nothing here yet.</div>'}`;
+      return `<section class="section">${groupHead(catIcon(c.id), c.label, `${EXPERIMENTS.filter((x) => x.category === c.id && hasRun(x)).length}/${EXPERIMENTS.filter((x) => x.category === c.id).length}`)}<div class="list">${xs.map((x) => rowFor(x)).join('')}</div></section>`;
+    }).join('') || `<div class="card empty" style="margin-top:22px">${ICON.search}<p>${term ? `No experiments match “${esc(nq.value.trim())}”.` : f === 'run' ? 'Nothing run yet. Start with today’s pick.' : 'Nothing in this filter.'}</p>${term || f !== 'all' ? '<button class="btn sm" type="button" id="clear-f" style="margin-top:14px">Show everything</button>' : ''}</div>`}`;
+    const cf = main.querySelector('#clear-f');
+    if (cf) cf.onclick = () => { nq.value = ''; store.setPref('nbQ', ''); store.setPref('nbFilter', 'all'); viewNotebook(); };
   };
   nq.oninput = draw;
   draw();
@@ -264,7 +296,8 @@ function viewNotebook() {
 }
 
 function sourcesHTML(x) {
-  return `<ul class="sources">${x.sources.map((s) => `<li>${esc(s.text)}${s.url ? ` <a href="${esc(s.url)}" target="_blank" rel="noopener">Link</a>` : ''}</li>`).join('')}</ul>`;
+  const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return 'Link'; } };
+  return `<ul class="sources">${x.sources.map((s) => `<li>${esc(s.text)}${s.url ? ` <a class="src-link" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(host(s.url))}${ICON.ext}</a>` : ''}</li>`).join('')}</ul>`;
 }
 
 function resultCard(x, run, runs, fresh) {
@@ -293,7 +326,7 @@ function historyHTML(x, runs) {
     const val = m && r.metrics?.[m.key] != null ? m.fmt(r.metrics[m.key]) : (r.summary || '');
     return `<div class="history-row"><span class="d">${fmtDate(r.t, { month: 'short', day: 'numeric', year: 'numeric' })}${r.practice ? ' · practice' : ''}${r.cond ? ` · ${esc(r.cond)}` : ''}</span><span class="m">${esc(val)}</span></div>`;
   }).join('');
-  return `<section class="section"><span class="eyebrow">Your history · ${runs.length} run${runs.length > 1 ? 's' : ''}</span><div class="stack" style="gap:10px">${chart}<div class="list">${rows}</div><button class="btn ghost sm" id="del-last" type="button" style="align-self:flex-start">Delete the latest run</button></div></section>`;
+  return `<section class="section"><span class="eyebrow">Your history · ${runs.length} run${runs.length > 1 ? 's' : ''}</span><div class="stack" style="gap:10px">${chart}<div class="list">${rows}</div><button class="btn ghost sm" id="del-last" type="button" style="align-self:flex-start">${ICON.trash}Delete the latest run</button></div></section>`;
 }
 
 function nextUpHTML(x) {
@@ -318,7 +351,7 @@ function viewExperiment(id, opts = {}) {
     <header class="page-head">
       <a class="back" href="#/notebook">${ICON.back}Notebook</a>
       <div class="x-hero" style="margin-top:8px">
-        <span class="eyebrow ${fresh ? 'teal' : ''}">${fresh && x.blind && !hide ? 'You were in an experiment on' : esc(catLabel(x.category))}</span>
+        <span class="eyebrow group-head${fresh ? ' teal' : ''}">${fresh && x.blind && !hide ? 'You were in an experiment on' : `<span class="gi">${catIcon(x.category)}</span>${esc(catLabel(x.category))}`}</span>
         <h1 class="title">${esc(displayTitle(x))}</h1>
         <div class="meta-line"><span>${ICON.clock}${x.minutes} min</span><span>${x.oneShot ? `${ICON.once}Best done once` : `${ICON.repeat}Repeatable`}</span>${ran ? `<span>${runs.length} run${runs.length > 1 ? 's' : ''}</span>` : ''}</div>
         ${hide ? '' : `<div class="badges">${statusBadge(x)}</div>`}
@@ -326,7 +359,7 @@ function viewExperiment(id, opts = {}) {
     </header>
 
     ${ran ? `<section class="section">${resultCard(x, last, runs, fresh)}</section>` : `
-      <section class="section"><div class="card pad prose"><p>${esc(x.hook)}</p>${x.intro ? `<div>${x.intro}</div>` : ''}${hide ? '<p style="color:var(--mute);font-size:14px">What this tests stays hidden until you have done it, so it can work on you the way it worked on the original volunteers.</p>' : ''}</div></section>`}
+      <section class="section"><div class="card pad prose"><p class="hook">${esc(x.hook)}</p>${x.intro ? `<div class="prose">${x.intro}</div>` : ''}${hide ? '<p style="color:var(--mute);font-size:14px">What this tests stays hidden until you have done it, so it can work on you the way it worked on the original volunteers.</p>' : ''}</div></section>`}
 
     ${hide ? '' : `
     <section class="section"><span class="eyebrow">What the original study found</span>
@@ -339,7 +372,7 @@ function viewExperiment(id, opts = {}) {
     <section class="section"><span class="eyebrow">Sources</span><div class="card pad">${sourcesHTML(x)}</div></section>`}
     ${fresh ? nextUpHTML(x) : ''}
 
-    <div class="sticky-cta"><a class="btn dark block" href="#/run/${x.id}">${ran ? (x.oneShot ? 'Try it again (practice)' : 'Run again') : 'Start the experiment'}</a></div>
+    <div class="sticky-cta"><a class="btn dark block" href="#/run/${x.id}">${ran ? `${ICON.repeat}${x.oneShot ? 'Try it again (practice)' : 'Run again'}` : `${ICON.play}Start the experiment`}</a></div>
   </div>`;
   const del = main.querySelector('#del-last');
   if (del) del.onclick = () => openSheet(`<h2 style="font-size:22px">Delete your latest run?</h2><p class="lede">From ${fmtDate(last.t, { month: 'long', day: 'numeric', year: 'numeric' })}. This can't be undone.</p><div class="btn-row" style="margin-top:18px"><button class="btn" data-close type="button">Keep it</button><button class="btn dark" id="confirm-del" type="button">Delete</button></div>`, (sheet, close) => {
@@ -359,7 +392,7 @@ function viewTrends() {
   const x = byId[sel];
   let body;
   if (!x) {
-    body = `<div class="card empty">${ICON.empty}<p>Your measurements will appear here.</p><p style="font-size:14px;margin-top:6px">Run a repeatable experiment, like digit span or reaction time, a few times to see how you change.</p><a class="btn dark" href="#/run/${todayPick().id}" style="margin-top:16px">Run today's experiment</a></div>`;
+    body = `<div class="card empty">${ICON.empty}<p class="empty-title">Your measurements will appear here</p><p>Run a repeatable experiment a few times, and each one draws a line of how you change.</p><a class="btn dark" href="#/run/reaction-time" style="margin-top:16px">${ICON.play}Measure your reaction time</a></div>`;
   } else {
     const m = x.metric, runs = fairRuns(x).filter((r) => r.metrics?.[m.key] != null);
     const vals = runs.map((r) => r.metrics[m.key]);
@@ -385,13 +418,10 @@ function viewTrends() {
   }
   main.innerHTML = `
   <div class="wrap">
-    <header class="page-head">
-      <span class="eyebrow">Your measurements</span>
-      <h1 class="title">Over time</h1>
-    </header>
+    ${pageHead('Trends', { lede: 'Repeatable measures, charted run by run.' })}
     ${withData.length > 1 ? `<div class="seg" role="group" aria-label="Measurement" style="margin-top:12px">${withData.map((e) => `<button type="button" data-t="${e.id}" aria-pressed="${e.id === sel}">${esc(e.metric.short || e.title)}</button>`).join('')}</div>` : ''}
     ${body}
-    ${x ? `<section class="section"><span class="eyebrow">Can be measured</span><div class="list">${EXPERIMENTS.filter((e) => e.metric && !e.oneShot && !withData.includes(e)).slice(0, 6).map((e) => rowFor(e, e.metric.label)).join('')}</div></section>` : ''}
+    ${(() => { const more = EXPERIMENTS.filter((e) => e.metric && !e.oneShot && !isHidden(e) && !withData.includes(e)); return more.length ? `<section class="section"><span class="eyebrow">${x ? 'More you can track' : 'You can track'}</span><div class="list">${more.slice(0, x ? 6 : 8).map((e) => rowFor(e, e.metric.label)).join('')}</div></section>` : ''; })()}
   </div>`;
   main.querySelectorAll('[data-t]').forEach((b) => (b.onclick = () => { store.setPref('trend', b.dataset.t); viewTrends(); }));
 }
@@ -402,10 +432,7 @@ function viewAbout() {
   const counts = Object.fromEntries(Object.keys(STATUS).map((k) => [k, EXPERIMENTS.filter((x) => x.replication.status === k).length]));
   main.innerHTML = `
   <div class="wrap">
-    <header class="page-head">
-      <div class="head-row"><span class="brand">${ICON.flask}N of One</span></div>
-      <h1 class="title" style="margin-top:12px">About</h1>
-    </header>
+    ${pageHead('About')}
     <section class="section"><div class="card pad prose">
       <p>In research, <b>N</b> is the number of people in a study. Here it is one: you.</p>
       <p>Each experiment recreates a published study as closely as a phone allows. You take part first, then see what it was testing, how your result compares with the original volunteers, and whether the finding survived when other labs tried to repeat it.</p>
@@ -414,8 +441,8 @@ function viewAbout() {
 
     <section class="section"><span class="eyebrow">The badges</span><div class="list">
       ${[['replicated', 'Large, independent repeats found the same effect.'], ['mixed', 'Some repeats found it, others did not, or it is much smaller than first reported.'], ['failed', 'Careful, large repeats did not find the original effect.'], ['measure', 'Not an effect but a well-studied measurement of you, with known norms.']]
-        .map(([k, t]) => `<div class="row" style="align-items:flex-start"><span class="main"><span class="badge ${STATUS[k].cls}" style="margin-bottom:6px"><span class="dot"></span>${STATUS[k].label}</span><span class="sub" style="display:block;white-space:normal">${t} ${counts[k]} in this notebook.</span></span></div>`).join('')}
-    </div></section>
+        .map(([k, t]) => `<div class="row" style="align-items:flex-start"><span class="main"><span class="badge ${STATUS[k].cls}" style="margin-bottom:6px"><span class="dot"></span>${STATUS[k].label}</span><span class="sub wrap-sub">${t} ${counts[k]} in this notebook.</span></span></div>`).join('')}
+    </div><p class="footnote">Replicated is the usual case, so lists only badge the others.</p></section>
 
     <section class="section"><span class="eyebrow">Your replication scorecard</span><div class="card pad prose">
       ${sc.rows.length ? `<p>Of the experiments you've run with a classic effect to look for, it <b>showed in you ${sc.shown} time${sc.shown === 1 ? '' : 's'}</b> and did not show ${sc.notShown} time${sc.notShown === 1 ? '' : 's'}. Each counts once, from its first clear result.</p><p>One person's result is noisy: a robust effect can miss you on a given day, and a failed effect can seem to appear by chance. That is exactly why science needs many subjects, and why repeating a measure over weeks tells you more than any single run.</p>` : '<p>Run a few experiments and your own tally will appear here.</p>'}
@@ -428,7 +455,7 @@ function viewAbout() {
 
     <section class="section"><span class="eyebrow">Your data</span><div class="card pad stack" style="gap:12px">
       <p class="prose">Everything stays on this device. Nothing is sent anywhere. Export a copy to move it to another phone or keep a backup.</p>
-      <div class="btn-row"><button class="btn sm" id="export" type="button">Export</button><button class="btn sm" id="import" type="button">Import</button><button class="btn sm ghost" id="reset" type="button">Erase all</button></div>
+      <div class="btn-row"><button class="btn sm" id="export" type="button">${ICON.download}Export</button><button class="btn sm" id="import" type="button">${ICON.upload}Import</button><button class="btn sm ghost danger" id="reset" type="button">${ICON.trash}Erase all</button></div>
       <input type="file" id="file" accept="application/json,.json" hidden>
     </div></section>
 
@@ -460,15 +487,7 @@ function viewLibrary() {
   const read = CONCEPTS.filter(isRead).length;
   main.innerHTML = `
   <div class="wrap">
-    <header class="page-head">
-      <div class="head-row"><span class="brand">${ICON.flask}N of One</span></div>
-      <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-top:12px">
-        <h1 class="title">Library</h1>
-        <div style="font-size:13px;color:var(--ink2)"><b style="font-size:20px;font-weight:600;color:var(--teal)">${read}</b> / ${CONCEPTS.length} read</div>
-      </div>
-      <p class="lede">The ideas behind the experiments, and many more: biases, memory, perception, the self, and how psychology checks itself. Articles come from Wikipedia.</p>
-      <div class="strip" style="grid-template-columns:repeat(${CONCEPTS.length},minmax(0,1fr));margin-top:12px;gap:1px" aria-hidden="true">${CONCEPTS.map((c) => `<span class="${isRead(c) ? 'on' : ''}" style="height:6px"></span>`).join('')}</div>
-    </header>
+    ${pageHead('Library', { right: tally(read, CONCEPTS.length, 'read'), lede: 'The ideas behind the experiments, and many more: biases, memory, perception, the self, and how psychology checks itself. Articles come from Wikipedia.', after: `<div class="meter head-strip" aria-hidden="true"><span style="width:${(100 * read / CONCEPTS.length).toFixed(1)}%"></span></div>` })}
     <label class="search" style="margin-top:14px">${ICON.search}<input id="q" type="search" placeholder="Search ${CONCEPTS.length} concepts" autocomplete="off" value="${esc(store.pref('libQ', ''))}"></label>
     <div class="chips" role="group" aria-label="Filter" style="margin-top:10px">${filters.map(([k, l]) => `<button class="chip" type="button" data-f="${k}" aria-pressed="${k === f}">${l}</button>`).join('')}</div>
     <div id="shelves"></div>
@@ -483,8 +502,10 @@ function viewLibrary() {
       const cs = CONCEPTS.filter((c) => c.shelf === sh.id && keep(c));
       if (!cs.length) return '';
       const all = CONCEPTS.filter((c) => c.shelf === sh.id);
-      return `<section class="section"><span class="eyebrow">${esc(sh.label)} <span style="color:var(--faint)">· ${all.filter(isRead).length}/${all.length}</span></span><div class="list">${cs.map(conceptRow).join('')}</div></section>`;
-    }).join('') || '<div class="empty">No concepts match.</div>';
+      return `<section class="section">${groupHead(shelfIcon(sh.id), sh.label, `${all.filter(isRead).length}/${all.length}`)}<div class="list">${cs.map(conceptRow).join('')}</div></section>`;
+    }).join('') || `<div class="card empty" style="margin-top:22px">${ICON.search}<p>${term ? `Nothing in the library matches “${esc(q.value.trim())}”.` : 'Nothing in this filter yet.'}</p>${term || f !== 'all' ? '<button class="btn sm" type="button" id="clear-f" style="margin-top:14px">Show everything</button>' : ''}</div>`;
+    const cf = main.querySelector('#clear-f');
+    if (cf) cf.onclick = () => { q.value = ''; store.setPref('libQ', ''); store.setPref('libFilter', 'all'); viewLibrary(); };
   };
   q.oninput = draw;
   draw();
@@ -503,20 +524,20 @@ async function viewConcept(id) {
     <header class="page-head">
       <a class="back" href="#/library">${ICON.back}Library</a>
       <div class="x-hero" style="margin-top:8px">
-        <span class="eyebrow">${esc(shelfLabel(c.shelf))}</span>
+        <span class="eyebrow group-head"><span class="gi">${shelfIcon(c.shelf)}</span>${esc(shelfLabel(c.shelf))}</span>
         <h1 class="title">${esc(c.title)}</h1>
         <p class="lede" id="desc">${esc(c.hook)}</p>
       </div>
     </header>
-    <section class="section"><div class="card pad prose" id="article"><p style="color:var(--mute)">Loading from Wikipedia…</p></div></section>
+    <section class="section"><div class="card pad prose" id="article">${SKELETON}</div></section>
     <div id="folds"></div>
     ${rel.length ? `<section class="section"><span class="eyebrow">Try it on yourself</span><div class="list">${rel.map((x) => rowFor(x)).join('')}</div></section>` : ''}
-    <section class="section"><div class="btn-row"><button class="btn" id="mark" type="button"></button><a class="btn" href="#/c/${encodeURIComponent(next.id)}">Next ${ICON.chev}</a></div></section>
+    <section class="section"><div class="btn-row"><button class="btn" id="mark" type="button"></button><a class="btn" href="#/c/${encodeURIComponent(next.id)}" aria-label="Next: ${esc(next.title)}">Next ${ICON.chev}</a></div></section>
     <p id="credit" style="font-size:12px;color:var(--mute);margin:14px 4px 0;line-height:1.5"></p>
   </div>`;
-  const mark = main.querySelector('#mark');
-  const drawMark = () => { const r = isRead(c); mark.className = r ? 'btn' : 'btn teal'; mark.innerHTML = r ? `${ICON.check} Read` : 'Mark as read'; };
-  mark.onclick = () => { setRead(c, !isRead(c)); drawMark(); if (isRead(c)) toast(`${CONCEPTS.filter(isRead).length} of ${CONCEPTS.length} read`); };
+  const markBtn = main.querySelector('#mark');
+  const drawMark = () => { const r = isRead(c); markBtn.className = r ? 'btn' : 'btn teal'; markBtn.setAttribute('aria-pressed', String(r)); markBtn.innerHTML = r ? `<span class="i14">${ICON.check}</span>Read` : 'Mark as read'; };
+  markBtn.onclick = () => { setRead(c, !isRead(c)); drawMark(); if (isRead(c)) toast(`${CONCEPTS.filter(isRead).length} of ${CONCEPTS.length} read`); };
   drawMark();
   const gate = spoils(c);
   if (gate.length && !store.pref('spoilOk', {})[c.id]) {
@@ -524,7 +545,7 @@ async function viewConcept(id) {
       <div class="btn-row"><a class="btn teal" href="#/run/${gate[0].id}">Try it first</a><button class="btn" id="read-anyway" type="button">Read anyway</button></div>`;
     await new Promise((r) => { main.querySelector('#read-anyway').onclick = r; });
     store.setPref('spoilOk', { ...store.pref('spoilOk', {}), [c.id]: true });
-    main.querySelector('#article').innerHTML = '<p style="color:var(--mute)">Loading from Wikipedia…</p>';
+    main.querySelector('#article').innerHTML = SKELETON;
   }
   try {
     const a = await article(c.wiki);
