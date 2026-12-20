@@ -361,7 +361,7 @@ function viewAbout() {
     </div></section>
 
     <section class="section"><span class="eyebrow">Your replication scorecard</span><div class="card pad prose">
-      ${sc.rows.length ? `<p>Of the experiments you've run with a classic effect to look for, it <b>showed in you ${sc.shown} time${sc.shown === 1 ? '' : 's'}</b> and did not show ${sc.notShown} time${sc.notShown === 1 ? '' : 's'}. Each counts once, from your first run.</p><p>One person's result is noisy: a robust effect can miss you on a given day, and a failed effect can seem to appear by chance. That is exactly why science needs many subjects, and why repeating a measure over weeks tells you more than any single run.</p>` : '<p>Run a few experiments and your own tally will appear here.</p>'}
+      ${sc.rows.length ? `<p>Of the experiments you've run with a classic effect to look for, it <b>showed in you ${sc.shown} time${sc.shown === 1 ? '' : 's'}</b> and did not show ${sc.notShown} time${sc.notShown === 1 ? '' : 's'}. Each counts once, from its first clear result.</p><p>One person's result is noisy: a robust effect can miss you on a given day, and a failed effect can seem to appear by chance. That is exactly why science needs many subjects, and why repeating a measure over weeks tells you more than any single run.</p>` : '<p>Run a few experiments and your own tally will appear here.</p>'}
     </div></section>
 
     <section class="section"><span class="eyebrow">About the timing</span><div class="card pad prose">
