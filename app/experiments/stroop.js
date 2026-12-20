@@ -127,9 +127,10 @@ export default {
     const verdict = inter > 150 ? `Clashing words cost you ${inter} ms, more than most people show with buttons. Reading had a strong grip on you today.`
       : inter > 50 ? `Clashing words slowed you by ${inter} ms, right in the typical range. Your reading kicked in automatically, just as Stroop found.`
       : inter > 20 ? `Clashing words slowed you by ${inter} ms, a small but clear effect. Some people get good at blurring their focus so the word registers less.`
-      : `You showed almost no slowdown (${inter} ms). That's unusual; it can happen when you focus on a corner of the letters, or after lots of practice.`;
+      : inter >= 0 ? `You showed almost no slowdown (${inter} ms). That's unusual; it can happen when you focus on a corner of the letters, or after lots of practice.`
+      : `You were actually ${-inter} ms faster on clashing words. That is rare and usually down to chance in a short run, a few slow matching trials, or a strategy like blurring your focus. Try again another day.`;
     return {
-      headline: `<div class="headline-num">${inter}<small>ms slower when the word clashed</small></div>`,
+      headline: inter >= 0 ? `<div class="headline-num">${inter}<small>ms slower when the word clashed</small></div>` : `<div class="headline-num">${-inter}<small>ms faster when the word clashed</small></div>`,
       figure: `${figure}<div class="legend"><span>Median time to answer, in milliseconds</span></div>`,
       verdict,
       kv: [
@@ -139,7 +140,7 @@ export default {
         ...(prev.length ? [['Your average before', `${Math.round(mean(prev.map((r) => r.metrics.interference)))} ms`]] : []),
       ],
       showed: shows,
-      summary: `${inter} ms slower on clashing words`,
+      summary: inter >= 0 ? `${inter} ms slower on clashing words` : `${-inter} ms faster on clashing words`,
     };
   },
 };
