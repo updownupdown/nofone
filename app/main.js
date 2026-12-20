@@ -151,17 +151,19 @@ function rowFor(x, sub) {
 const readMap = () => store.pref('read', {});
 const isRead = (c) => !!readMap()[c.id];
 function setRead(c, on) { const m = { ...readMap() }; if (on) m[c.id] = Date.now(); else delete m[c.id]; store.setPref('read', m); }
+/** Blind experiments this concept would give away, if not yet done. */
+const spoils = (c) => c.rel.map((r) => byId[r]).filter((x) => x && x.blind && isHidden(x));
 const shelfLabel = (id) => SHELVES.find((s) => s.id === id)?.label || id;
 function conceptRow(c) {
   const read = isRead(c);
   return `<a class="row" href="#/c/${encodeURIComponent(c.id)}">
     <span class="ico${read ? ' done' : ''}">${read ? ICON.check : ICON.shelf}</span>
     <span class="main"><span class="name" style="display:block">${esc(c.title)}</span><span class="sub" style="display:block">${esc(c.hook)}</span></span>
-    ${c.rel.length ? `<span class="badge plain" title="Has an experiment">Try it</span>` : ''}
+    ${spoils(c).length ? '<span class="badge mix">Try first</span>' : c.rel.length ? '<span class="badge plain">Try it</span>' : ''}
   </a>`;
 }
 function conceptOfDay() {
-  const unread = CONCEPTS.filter((c) => !isRead(c));
+  const unread = CONCEPTS.filter((c) => !isRead(c) && !spoils(c).length);
   const pool = unread.length ? unread : CONCEPTS;
   const rng = seeded(+dayKey().replace(/-/g, '') * 7 + 3);
   return pool[Math.floor(rng() * pool.length)];
@@ -516,6 +518,14 @@ async function viewConcept(id) {
   const drawMark = () => { const r = isRead(c); mark.className = r ? 'btn' : 'btn teal'; mark.innerHTML = r ? `${ICON.check} Read` : 'Mark as read'; };
   mark.onclick = () => { setRead(c, !isRead(c)); drawMark(); if (isRead(c)) toast(`${CONCEPTS.filter(isRead).length} of ${CONCEPTS.length} read`); };
   drawMark();
+  const gate = spoils(c);
+  if (gate.length && !store.pref('spoilOk', {})[c.id]) {
+    main.querySelector('#article').innerHTML = `<p><b>Try the experiment first?</b> This article explains what ${gate.length > 1 ? 'some experiments' : `“${esc(displayTitle(gate[0]))}”`} tests. Reading it now would change how ${gate.length > 1 ? 'they work' : 'it works'} on you.</p>
+      <div class="btn-row"><a class="btn teal" href="#/run/${gate[0].id}">Try it first</a><button class="btn" id="read-anyway" type="button">Read anyway</button></div>`;
+    await new Promise((r) => { main.querySelector('#read-anyway').onclick = r; });
+    store.setPref('spoilOk', { ...store.pref('spoilOk', {}), [c.id]: true });
+    main.querySelector('#article').innerHTML = '<p style="color:var(--mute)">Loading from Wikipedia…</p>';
+  }
   try {
     const a = await article(c.wiki);
     if (location.hash !== `#/c/${encodeURIComponent(id)}` && location.hash !== `#/c/${id}`) return;
