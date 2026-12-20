@@ -42,7 +42,7 @@ const ICON = {
 const ic = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 Object.assign(ICON, {
   eye: ic('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>'),
-  arrows: ic('<path d="M7 8h10M4.5 5.5 7 8 4.5 10.5M19.5 5.5 17 8l2.5 2.5M7 16h10M9.5 13.5 7 16l2.5 2.5M14.5 13.5 17 16l-2.5 2.5"/>'),
+  contrast: ic('<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>'),
   target: ic('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".6" fill="currentColor"/>'),
   layers: ic('<path d="M12 3.5 20.5 8 12 12.5 3.5 8z"/><path d="M3.5 12 12 16.5 20.5 12"/><path d="M3.5 16 12 20.5 20.5 16"/>'),
   scales: ic('<path d="M12 4v16M8.5 20h7M5 7.5h14M12 5.5 5 7.5M12 5.5l7 2"/><path d="M5 7.5 2.5 13.5h5zM19 7.5l-2.5 6h5z"/><path d="M2.5 13.5a2.5 2.5 0 0 0 5 0M16.5 13.5a2.5 2.5 0 0 0 5 0"/>'),
@@ -51,7 +51,6 @@ Object.assign(ICON, {
   heart: ic('<path d="M12 19.5s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7.5 2.5c0 5.4-7.5 10-7.5 10z"/>'),
   sprout: ic('<path d="M12 20.5V11"/><path d="M12 11C12 7.5 9.5 5 5.5 5c0 3.5 2.5 6 6.5 6zM12 13.5c0-3 2.2-5.5 6.5-5.5 0 3-2.2 5.5-6.5 5.5z"/>'),
   bars: ic('<path d="M4 20h16M7 16.5v-5M12 16.5V6.5M17 16.5v-8"/>'),
-  self: ic('<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17 4.25 4.25 0 0 0 0-8.5 4.25 4.25 0 0 1 0-8.5z"/>'),
   shuffle: ic('<path d="M3.5 7H7c4 0 6 10 10 10h3.5M3.5 17H7c1.4 0 2.5-1.3 3.5-3M13.5 10c1-1.7 2.1-3 3.5-3h3.5M18 4.5 20.5 7 18 9.5M18 14.5l2.5 2.5-2.5 2.5"/>'),
   download: ic('<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>'),
   upload: ic('<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 19.5h14"/>'),
@@ -59,8 +58,8 @@ Object.assign(ICON, {
   play: ic('<path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke-width="1.2"/>'),
 });
 // Groups get their own mark so a long list can be scanned by shape as well as by heading.
-const CAT_ICON = { perception: ICON.eye, illusions: ICON.arrows, attention: ICON.target, memory: ICON.layers, judgement: ICON.scales, self: ICON.person };
-const SHELF_ICON = { biases: ICON.scales, memory: ICON.layers, attention: ICON.eye, illusions: ICON.arrows, social: ICON.people, emotion: ICON.heart, self: ICON.self, learning: ICON.sprout, methods: ICON.bars };
+const CAT_ICON = { perception: ICON.eye, illusions: ICON.contrast, attention: ICON.target, memory: ICON.layers, judgement: ICON.scales, self: ICON.person };
+const SHELF_ICON = { biases: ICON.scales, memory: ICON.layers, attention: ICON.eye, illusions: ICON.contrast, social: ICON.people, emotion: ICON.heart, self: ICON.person, learning: ICON.sprout, methods: ICON.bars };
 const catIcon = (c) => CAT_ICON[c] || ICON.flask;
 const shelfIcon = (s) => SHELF_ICON[s] || ICON.shelf;
 /** The round mark at the start of a row: the group's icon, filled in once done, with a small tick. */
@@ -392,7 +391,7 @@ function viewTrends() {
   const x = byId[sel];
   let body;
   if (!x) {
-    body = `<div class="card empty">${ICON.empty}<p class="empty-title">Your measurements will appear here</p><p>Run a repeatable experiment a few times, and each one draws a line of how you change.</p><a class="btn dark" href="#/run/reaction-time" style="margin-top:16px">${ICON.play}Measure your reaction time</a></div>`;
+    body = `<div class="card empty section">${ICON.empty}<p class="empty-title">Your measurements will appear here</p><p>Run a repeatable experiment a few times, and each one draws a line of how you change.</p><a class="btn dark" href="#/run/reaction-time" style="margin-top:16px">${ICON.play}Measure your reaction time</a></div>`;
   } else {
     const m = x.metric, runs = fairRuns(x).filter((r) => r.metrics?.[m.key] != null);
     const vals = runs.map((r) => r.metrics[m.key]);
@@ -421,7 +420,7 @@ function viewTrends() {
     ${pageHead('Trends', { lede: 'Repeatable measures, charted run by run.' })}
     ${withData.length > 1 ? `<div class="seg" role="group" aria-label="Measurement" style="margin-top:12px">${withData.map((e) => `<button type="button" data-t="${e.id}" aria-pressed="${e.id === sel}">${esc(e.metric.short || e.title)}</button>`).join('')}</div>` : ''}
     ${body}
-    ${(() => { const more = EXPERIMENTS.filter((e) => e.metric && !e.oneShot && !isHidden(e) && !withData.includes(e)); return more.length ? `<section class="section"><span class="eyebrow">${x ? 'More you can track' : 'You can track'}</span><div class="list">${more.slice(0, x ? 6 : 8).map((e) => rowFor(e, e.metric.label)).join('')}</div></section>` : ''; })()}
+    ${(() => { const more = EXPERIMENTS.filter((e) => e.metric && !e.oneShot && !isHidden(e) && !withData.includes(e)); return more.length ? `<section class="section"><span class="eyebrow">${x ? 'More you can track' : 'You can track'}</span><div class="list">${more.slice(0, x ? 6 : 8).map((e) => rowFor(e, displayTitle(e).toLowerCase().includes(e.metric.label.toLowerCase()) ? e.hook : e.metric.label)).join('')}</div></section>` : ''; })()}
   </div>`;
   main.querySelectorAll('[data-t]').forEach((b) => (b.onclick = () => { store.setPref('trend', b.dataset.t); viewTrends(); }));
 }

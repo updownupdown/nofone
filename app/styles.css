@@ -64,7 +64,7 @@ svg { display: block; }
 .eyebrow { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); font-weight: 500; }
 .eyebrow.teal { color: var(--teal); }
 .group-head { display: inline-flex; align-items: center; gap: 7px; }
-.section > .group-head { display: flex; }
+.section > .eyebrow.group-head { display: flex; }
 .group-head .gi { display: grid; place-items: center; color: var(--teal); }
 .group-head .gi svg { width: 15px; height: 15px; stroke-width: 1.9; }
 .group-head .count { color: var(--faint); letter-spacing: .06em; margin-left: auto; padding-right: 2px; }
@@ -249,8 +249,7 @@ details.fold .fold-body { padding: 0 16px 16px; }
 .seg button { flex: 1 0 auto; height: 38px; border: none; border-radius: 9px; background: transparent; font-size: 13px; font-weight: 500; padding: 0 12px; white-space: nowrap; }
 .seg button[aria-pressed="true"] { background: var(--card); box-shadow: 0 1px 2px rgba(0,0,0,.06); }
 .empty { padding: 28px 18px; text-align: center; color: var(--mute); font-size: 15px; }
-.empty svg { margin: 0 auto 10px; color: var(--teal-m); }
-.empty > svg { width: 44px; height: 44px; }
+.empty > svg { margin: 0 auto 10px; color: var(--teal-m); width: 44px; height: 44px; }
 .empty p + p { margin-top: 6px; font-size: 14px; }
 .empty .empty-title { color: var(--ink); font-weight: 500; }
 .wrap-sub { white-space: normal !important; }
